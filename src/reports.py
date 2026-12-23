@@ -17,9 +17,8 @@ from collection import get_pending_areas, get_waste_type_summary
 from recycling import calculate_recyclable_quantity, calculate_recycling_percentage
 from storage import ensure_dir
 
-DEFAULT_REPORTS_DIR = os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "reports"
-)
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_REPORTS_DIR = os.path.join(PROJECT_ROOT, "reports")
 
 
 def build_area_wise_report(records: List[Dict], transactions: List[Dict]) -> str:

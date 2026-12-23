@@ -1,8 +1,13 @@
 """Unit tests for the Waste Collection & Recycling Management CLI."""
 
 import os
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
+)
 
 from analytics import (
     get_average_waste_per_area,

@@ -5,7 +5,8 @@ import json
 import os
 from typing import Dict, List
 
-DEFAULT_DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 COLLECTIONS_CSV = "collections.csv"
 RECYCLING_JSON = "recycling.json"
 
