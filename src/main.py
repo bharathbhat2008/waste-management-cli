@@ -1,46 +1,14 @@
-"""CLI entry point for the Waste Collection & Recycling Management System."""
 
 from datetime import datetime
 from typing import Dict, List
 
-from analytics import (
-    get_average_waste_per_area,
-    get_low_recycling_areas,
-    get_most_common_waste_category,
-    get_recyclable_vs_non_recyclable,
-    get_top_waste_areas,
-    get_total_waste_collected,
-)
-from collection import (
-    VALID_STATUSES,
-    WASTE_TYPES,
-    add_collection_record,
-    format_records_table,
-    get_pending_areas,
-    get_waste_type_summary,
-    search_records,
-    update_collection_record,
-)
-from recycling import (
-    RECYCLABLE_CATEGORIES,
-    add_recycling_record,
-    calculate_recyclable_quantity,
-    calculate_recycling_percentage,
-    format_recycling_table,
-    get_max_waste_areas,
-    update_recycling_record,
-)
-from reports import (
-    build_area_wise_report,
-    build_environmental_performance_report,
-    save_report_to_file,
-)
-from storage import (
-    load_collections_csv,
-    load_recycling_json,
-    save_collections_csv,
-    save_recycling_json,
-)
+import analytics
+import collection
+import recycling
+import reports
+import storage
+
+
 
 
 def prompt_float(message: str, allow_empty: bool = False):
@@ -112,37 +80,39 @@ def collection_menu(records: List[Dict]) -> None:
             try:
                 rid = input("Record ID (e.g. C001): ").strip()
                 area = input("Area Name: ").strip()
-                wtype = prompt_choice("Waste Type", WASTE_TYPES)
+                wtype = prompt_choice("Waste Type", collection.WASTE_TYPES)
                 qty = prompt_float("Quantity (kg): ")
                 cdate = prompt_date("Collection Date (YYYY-MM-DD, blank=today): ")
-                status = prompt_choice("Status", VALID_STATUSES)
-                rec = add_collection_record(records, rid, area, wtype, qty, cdate, status)
+                status = prompt_choice("Status", collection.VALID_STATUSES)
+                rec = collection.add_collection_record(
+                    records, rid, area, wtype, qty, cdate, status
+                )
                 print(f"Added collection record: {rec['record_id']}")
             except ValueError as err:
                 print(f"Error: {err}")
         elif choice == "2":
-            print("\n" + format_records_table(records))
+            print("\n" + collection.format_records_table(records))
         elif choice == "3":
             query = input("Enter Record ID or Area Name to search: ").strip()
-            matches = search_records(records, query)
-            print("\n" + format_records_table(matches))
+            matches = collection.search_records(records, query)
+            print("\n" + collection.format_records_table(matches))
         elif choice == "4":
             rid = input("Enter Record ID to update: ").strip()
             print("Leave blank to keep existing value.")
             area = input("New Area Name: ").strip() or None
-            wtype = prompt_choice("New Waste Type", WASTE_TYPES, allow_empty=True) or None
+            wtype = prompt_choice("New Waste Type", collection.WASTE_TYPES, allow_empty=True) or None
             qty = prompt_float("New Quantity (kg): ", allow_empty=True)
             cdate = prompt_date("New Collection Date (YYYY-MM-DD): ", allow_empty=True) or None
-            status = prompt_choice("New Status", VALID_STATUSES, allow_empty=True) or None
+            status = prompt_choice("New Status", collection.VALID_STATUSES, allow_empty=True) or None
             try:
-                updated = update_collection_record(
+                updated = collection.update_collection_record(
                     records, rid, area, wtype, qty, cdate, status
                 )
                 print(f"Updated record: {updated['record_id']}")
             except ValueError as err:
                 print(f"Error: {err}")
         elif choice == "5":
-            pending = get_pending_areas(records)
+            pending = collection.get_pending_areas(records)
             if not pending:
                 print("\nNo areas with pending waste collection.")
             else:
@@ -152,7 +122,7 @@ def collection_menu(records: List[Dict]) -> None:
                     ids = ", ".join(r["record_id"] for r in recs)
                     print(f"  - {area}: {len(recs)} pending ({total_qty:.2f} kg) [IDs: {ids}]")
         elif choice == "6":
-            summary = get_waste_type_summary(records)
+            summary = collection.get_waste_type_summary(records)
             if not summary:
                 print("\nNo collection records available.")
             else:
@@ -184,17 +154,17 @@ def recycling_menu(records: List[Dict], transactions: List[Dict]) -> None:
             try:
                 rid = input("Recycling ID (e.g. R001): ").strip()
                 area = input("Area Name: ").strip()
-                cat = prompt_choice("Waste Classification", RECYCLABLE_CATEGORIES)
+                cat = prompt_choice("Waste Classification", recycling.RECYCLABLE_CATEGORIES)
                 qty = prompt_float("Quantity (kg): ")
                 rdate = prompt_date("Date (YYYY-MM-DD, blank=today): ")
-                tx = add_recycling_record(transactions, rid, area, cat, qty, rdate)
+                tx = recycling.add_recycling_record(transactions, rid, area, cat, qty, rdate)
                 print(f"Added recycling record: {tx['recycling_id']} ({tx['category']})")
             except ValueError as err:
                 print(f"Error: {err}")
         elif choice == "2":
-            print("\n" + format_recycling_table(transactions))
+            print("\n" + recycling.format_recycling_table(transactions))
         elif choice == "3":
-            total, breakdown = calculate_recyclable_quantity(transactions)
+            total, breakdown = recycling.calculate_recyclable_quantity(transactions)
             print(f"\nTotal Recyclable Waste Recorded: {total:.2f} kg")
             for cat, qty in breakdown.items():
                 print(f"  - {cat:<10}: {qty:.2f} kg")
@@ -204,21 +174,21 @@ def recycling_menu(records: List[Dict], transactions: List[Dict]) -> None:
             area = input("New Area Name: ").strip() or None
             cat = (
                 prompt_choice(
-                    "New Classification", RECYCLABLE_CATEGORIES, allow_empty=True
+                    "New Classification", recycling.RECYCLABLE_CATEGORIES, allow_empty=True
                 )
                 or None
             )
             qty = prompt_float("New Quantity (kg): ", allow_empty=True)
             rdate = prompt_date("New Date (YYYY-MM-DD): ", allow_empty=True) or None
             try:
-                updated = update_recycling_record(
+                updated = recycling.update_recycling_record(
                     transactions, rid, area, cat, qty, rdate
                 )
                 print(f"Updated recycling record: {updated['recycling_id']}")
             except ValueError as err:
                 print(f"Error: {err}")
         elif choice == "5":
-            areas, max_qty = get_max_waste_areas(records)
+            areas, max_qty = recycling.get_max_waste_areas(records)
             if not areas:
                 print("\nNo collection records available.")
             else:
@@ -226,7 +196,7 @@ def recycling_menu(records: List[Dict], transactions: List[Dict]) -> None:
                     f"\nArea(s) Generating Maximum Waste ({max_qty:.2f} kg): {', '.join(areas)}"
                 )
         elif choice == "6":
-            pct = calculate_recycling_percentage(records, transactions)
+            pct = recycling.calculate_recycling_percentage(records, transactions)
             print(f"\nOverall Recycling Percentage: {pct:.2f}%")
         elif choice == "0":
             break
@@ -248,7 +218,7 @@ def analytics_menu(records: List[Dict], transactions: List[Dict]) -> None:
 
         choice = input("Enter choice: ").strip()
         if choice == "1":
-            top3 = get_top_waste_areas(records, 3)
+            top3 = analytics.get_top_waste_areas(records, 3)
             if not top3:
                 print("\nNo collection records available.")
             else:
@@ -256,10 +226,10 @@ def analytics_menu(records: List[Dict], transactions: List[Dict]) -> None:
                 for idx, (area, qty) in enumerate(top3, start=1):
                     print(f"  {idx}. {area}: {qty:.2f} kg")
         elif choice == "2":
-            total = get_total_waste_collected(records)
+            total = analytics.get_total_waste_collected(records)
             print(f"\nTotal Waste Collected: {total:.2f} kg ({len(records)} records)")
         elif choice == "3":
-            cat, cnt, qty = get_most_common_waste_category(records)
+            cat, cnt, qty = analytics.get_most_common_waste_category(records)
             if cnt == 0:
                 print("\nNo collection records available.")
             else:
@@ -267,10 +237,10 @@ def analytics_menu(records: List[Dict], transactions: List[Dict]) -> None:
                     f"\nMost Common Waste Category: {cat} ({cnt} records, {qty:.2f} kg)"
                 )
         elif choice == "4":
-            avg = get_average_waste_per_area(records)
+            avg = analytics.get_average_waste_per_area(records)
             print(f"\nAverage Waste Generated per Area: {avg:.2f} kg")
         elif choice == "5":
-            comp = get_recyclable_vs_non_recyclable(records, transactions)
+            comp = analytics.get_recyclable_vs_non_recyclable(records, transactions)
             print("\nRecyclable vs Non-Recyclable Waste:")
             print(f"  Total Collected                     : {comp['total_collected']:.2f} kg")
             print(f"  Collected in Recyclable Categories  : {comp['collected_recyclable_types']:.2f} kg")
@@ -285,7 +255,7 @@ def analytics_menu(records: List[Dict], transactions: List[Dict]) -> None:
                     threshold = float(raw_thresh)
                 except ValueError:
                     print("Invalid threshold, using 30%.")
-            low_areas = get_low_recycling_areas(records, transactions, threshold)
+            low_areas = analytics.get_low_recycling_areas(records, transactions, threshold)
             if not low_areas:
                 print(f"\nNo areas below {threshold:.1f}% recycling rate.")
             else:
@@ -313,14 +283,14 @@ def reports_menu(records: List[Dict], transactions: List[Dict]) -> None:
 
         choice = input("Enter choice: ").strip()
         if choice == "1":
-            path = save_collections_csv(records)
+            path = storage.save_collections_csv(records)
             print(f"Saved {len(records)} collection record(s) to {path}")
         elif choice == "2":
-            path = save_recycling_json(transactions)
+            path = storage.save_recycling_json(transactions)
             print(f"Saved {len(transactions)} recycling transaction(s) to {path}")
         elif choice == "3":
-            loaded_c = load_collections_csv()
-            loaded_r = load_recycling_json()
+            loaded_c = storage.load_collections_csv()
+            loaded_r = storage.load_recycling_json()
             records.clear()
             records.extend(loaded_c)
             transactions.clear()
@@ -329,18 +299,18 @@ def reports_menu(records: List[Dict], transactions: List[Dict]) -> None:
                 f"Loaded {len(records)} collection record(s) and {len(transactions)} recycling transaction(s)."
             )
         elif choice == "4":
-            report = build_area_wise_report(records, transactions)
+            report = reports.build_area_wise_report(records, transactions)
             print("\n" + report)
             save_opt = input("Save report to file? (y/N): ").strip().lower()
             if save_opt == "y":
-                path = save_report_to_file(report, "area_waste_report.txt")
+                path = reports.save_report_to_file(report, "area_waste_report.txt")
                 print(f"Report saved to {path}")
         elif choice == "5":
-            report = build_environmental_performance_report(records, transactions)
+            report = reports.build_environmental_performance_report(records, transactions)
             print("\n" + report)
             save_opt = input("Save report to file? (y/N): ").strip().lower()
             if save_opt == "y":
-                path = save_report_to_file(report, "environmental_performance_report.txt")
+                path = reports.save_report_to_file(report, "environmental_performance_report.txt")
                 print(f"Report saved to {path}")
         elif choice == "0":
             break
@@ -350,8 +320,8 @@ def reports_menu(records: List[Dict], transactions: List[Dict]) -> None:
 
 def main() -> None:
     """Run the interactive Waste Management CLI."""
-    records = load_collections_csv()
-    transactions = load_recycling_json()
+    records = storage.load_collections_csv()
+    transactions = storage.load_recycling_json()
     print("Waste Collection & Recycling Management CLI")
     print(
         f"Loaded {len(records)} collection record(s) and {len(transactions)} recycling transaction(s)."
@@ -375,8 +345,8 @@ def main() -> None:
         elif choice == "4":
             reports_menu(records, transactions)
         elif choice == "0":
-            c_path = save_collections_csv(records)
-            r_path = save_recycling_json(transactions)
+            c_path = storage.save_collections_csv(records)
+            r_path = storage.save_recycling_json(transactions)
             print(f"Saved data to {c_path} and {r_path}. Goodbye!")
             break
         else:
