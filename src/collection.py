@@ -41,7 +41,7 @@ def add_collection_record(
     if quantity <= 0:
         raise ValueError("Quantity must be greater than 0.")
     if status not in VALID_STATUSES:
-        raise ValueError(f"Inappropriate Status")
+        raise ValueError("Inappropriate Status")
 
     record = {
         "record_id": rid,
@@ -56,7 +56,6 @@ def add_collection_record(
 
 
 def search_records(records, query):
-    """Search collection records by Record ID or Area Name (case-insensitive)."""
     q = query.strip().lower()
     if not q:
         return []
@@ -76,7 +75,6 @@ def update_collection_record(
     collection_date=None,
     status=None,
 ):
-    """Update fields of an existing collection record."""
     rec = find_record_by_id(records, record_id)
     if rec is None:
         raise ValueError(f"Record ID '{record_id}' not found.")
@@ -99,7 +97,6 @@ def update_collection_record(
 
 
 def get_pending_areas(records):
-    """Return a mapping of area_name -> list of pending collection records."""
     pending = {}
     for rec in records:
         if rec.get("status", "Collected") == "Pending":
@@ -108,7 +105,6 @@ def get_pending_areas(records):
 
 
 def get_waste_type_summary(records):
-    """Return record count and total quantity grouped by waste_type."""
     summary = {}
     for rec in records:
         wtype = rec["waste_type"]
@@ -122,7 +118,6 @@ def get_waste_type_summary(records):
 
 
 def format_records_table(records):
-    """Format collection records as a plain-text CLI table."""
     if not records:
         return "No collection records found."
     headers = ["Record ID", "Area Name", "Waste Type", "Qty (kg)", "Date", "Status"]
