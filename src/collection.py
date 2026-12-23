@@ -1,4 +1,3 @@
-"""Waste collection record management."""
 
 WASTE_TYPES = [
     "Plastic",
@@ -42,7 +41,7 @@ def add_collection_record(
     if quantity <= 0:
         raise ValueError("Quantity must be greater than 0.")
     if status not in VALID_STATUSES:
-        raise ValueError(f"Status must be one of: {', '.join(VALID_STATUSES)}.")
+        raise ValueError(f"Inappropriate Status")
 
     record = {
         "record_id": rid,
