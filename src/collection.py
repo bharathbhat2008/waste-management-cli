@@ -1,7 +1,5 @@
 """Waste collection record management."""
 
-from typing import Dict, List, Optional
-
 WASTE_TYPES = [
     "Plastic",
     "Paper",
@@ -14,7 +12,7 @@ WASTE_TYPES = [
 VALID_STATUSES = ["Collected", "Pending"]
 
 
-def find_record_by_id(records: List[Dict], record_id: str) -> Optional[Dict]:
+def find_record_by_id(records, record_id):
     """Return the collection record matching record_id (case-insensitive), or None."""
     target = record_id.strip().lower()
     for rec in records:
