@@ -3,7 +3,6 @@
 import csv
 import json
 import os
-from typing import Dict, List
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_DATA_DIR = os.path.join(PROJECT_ROOT, "data")
@@ -20,14 +19,12 @@ COLLECTION_FIELDS = [
 ]
 
 
-def ensure_dir(path: str) -> None:
+def ensure_dir(path):
     """Create directory if it does not exist."""
     os.makedirs(path, exist_ok=True)
 
 
-def save_collections_csv(
-    records: List[Dict], data_dir: str = DEFAULT_DATA_DIR
-) -> str:
+def save_collections_csv(records, data_dir=DEFAULT_DATA_DIR):
     """Save collection records to CSV and return the file path."""
     ensure_dir(data_dir)
     filepath = os.path.join(data_dir, COLLECTIONS_CSV)
@@ -48,12 +45,12 @@ def save_collections_csv(
     return filepath
 
 
-def load_collections_csv(data_dir: str = DEFAULT_DATA_DIR) -> List[Dict]:
+def load_collections_csv(data_dir=DEFAULT_DATA_DIR):
     """Load collection records from CSV. Returns empty list if file missing."""
     filepath = os.path.join(data_dir, COLLECTIONS_CSV)
     if not os.path.exists(filepath):
         return []
-    records: List[Dict] = []
+    records = []
     with open(filepath, mode="r", newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
@@ -70,9 +67,7 @@ def load_collections_csv(data_dir: str = DEFAULT_DATA_DIR) -> List[Dict]:
     return records
 
 
-def save_recycling_json(
-    transactions: List[Dict], data_dir: str = DEFAULT_DATA_DIR
-) -> str:
+def save_recycling_json(transactions, data_dir=DEFAULT_DATA_DIR):
     """Save recycling transactions to JSON and return the file path."""
     ensure_dir(data_dir)
     filepath = os.path.join(data_dir, RECYCLING_JSON)
@@ -81,7 +76,7 @@ def save_recycling_json(
     return filepath
 
 
-def load_recycling_json(data_dir: str = DEFAULT_DATA_DIR) -> List[Dict]:
+def load_recycling_json(data_dir=DEFAULT_DATA_DIR):
     """Load recycling transactions from JSON. Returns empty list if file missing."""
     filepath = os.path.join(data_dir, RECYCLING_JSON)
     if not os.path.exists(filepath):

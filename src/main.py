@@ -1,6 +1,5 @@
 
 from datetime import datetime
-from typing import Dict, List
 
 import analytics
 import collection
@@ -11,7 +10,7 @@ import storage
 
 
 
-def prompt_float(message: str, allow_empty: bool = False):
+def prompt_float(message, allow_empty=False):
     """Prompt user for a positive float value."""
     while True:
         raw = input(message).strip()
@@ -27,7 +26,7 @@ def prompt_float(message: str, allow_empty: bool = False):
             print("Invalid number. Please enter a numeric value.")
 
 
-def prompt_date(message: str, allow_empty: bool = False) -> str:
+def prompt_date(message, allow_empty=False):
     while True:
         raw = input(message).strip()
         if raw == "":
@@ -41,9 +40,7 @@ def prompt_date(message: str, allow_empty: bool = False) -> str:
             print("Invalid date format. Please use YYYY-MM-DD.")
 
 
-def prompt_choice(
-    label: str, options: List[str], allow_empty: bool = False
-) -> str:
+def prompt_choice(label, options, allow_empty=False):
     """Prompt user to pick an option by number or name."""
     print(f"{label}:")
     for idx, opt in enumerate(options, start=1):
@@ -62,7 +59,7 @@ def prompt_choice(
         print("Invalid selection. Try again.")
 
 
-def collection_menu(records: List[Dict]) -> None:
+def collection_menu(records):
     """Submenu A: Waste Collection Management."""
     while True:
         print("\n--- A. Waste Collection Management ---")
@@ -139,7 +136,7 @@ def collection_menu(records: List[Dict]) -> None:
             print("Invalid choice.")
 
 
-def recycling_menu(records: List[Dict], transactions: List[Dict]) -> None:
+def recycling_menu(records, transactions):
     """Submenu B: Recycling Management."""
     while True:
         print("\n--- B. Recycling Management ---")
@@ -209,7 +206,7 @@ def recycling_menu(records: List[Dict], transactions: List[Dict]) -> None:
             print("Invalid choice.")
 
 
-def analytics_menu(records: List[Dict], transactions: List[Dict]) -> None:
+def analytics_menu(records, transactions):
     """Submenu C: Environmental Analytics."""
     while True:
         print("\n--- C. Environmental Analytics ---")
@@ -275,7 +272,7 @@ def analytics_menu(records: List[Dict], transactions: List[Dict]) -> None:
             print("Invalid choice.")
 
 
-def reports_menu(records: List[Dict], transactions: List[Dict]) -> None:
+def reports_menu(records, transactions):
     """Submenu D: Reports and Data Management."""
     while True:
         print("\n--- D. Reports and Data Management ---")
@@ -323,7 +320,7 @@ def reports_menu(records: List[Dict], transactions: List[Dict]) -> None:
             print("Invalid choice.")
 
 
-def main() -> None:
+def main():
     """Run the interactive Waste Management CLI."""
     records = storage.load_collections_csv()
     transactions = storage.load_recycling_json()

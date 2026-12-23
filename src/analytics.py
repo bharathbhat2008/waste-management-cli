@@ -1,43 +1,37 @@
 """Environmental analytics calculations."""
 
-from typing import Dict, List, Tuple
-
 from recycling import RECYCLABLE_CATEGORIES
 
 
-def get_area_totals(records: List[Dict]) -> Dict[str, float]:
+def get_area_totals(records):
     """Return total collected waste per area."""
-    totals: Dict[str, float] = {}
+    totals = {}
     for rec in records:
         area = rec["area_name"]
         totals[area] = round(totals.get(area, 0.0) + rec["quantity"], 2)
     return totals
 
 
-def get_top_waste_areas(
-    records: List[Dict], top_n: int = 3
-) -> List[Tuple[str, float]]:
+def get_top_waste_areas(records, top_n=3):
     """Return the top N waste-generating areas sorted descending by quantity."""
     totals = get_area_totals(records)
     return sorted(totals.items(), key=lambda x: x[1], reverse=True)[:top_n]
 
 
-def get_total_waste_collected(records: List[Dict]) -> float:
+def get_total_waste_collected(records):
     """Return total waste collected across all records."""
     return round(sum(r["quantity"] for r in records), 2)
 
 
-def get_most_common_waste_category(
-    records: List[Dict],
-) -> Tuple[str, int, float]:
+def get_most_common_waste_category(records):
     """Return (category, record_count, total_quantity) for the most frequent waste type.
 
     Returns ("N/A", 0, 0.0) if there are no records.
     """
     if not records:
         return ("N/A", 0, 0.0)
-    counts: Dict[str, int] = {}
-    quantities: Dict[str, float] = {}
+    counts = {}
+    quantities = {}
     for rec in records:
         wtype = rec["waste_type"]
         counts[wtype] = counts.get(wtype, 0) + 1
@@ -46,7 +40,7 @@ def get_most_common_waste_category(
     return (best_type, counts[best_type], quantities[best_type])
 
 
-def get_average_waste_per_area(records: List[Dict]) -> float:
+def get_average_waste_per_area(records):
     """Return average waste generated per unique area."""
     totals = get_area_totals(records)
     if not totals:
@@ -54,9 +48,7 @@ def get_average_waste_per_area(records: List[Dict]) -> float:
     return round(sum(totals.values()) / len(totals), 2)
 
 
-def get_recyclable_vs_non_recyclable(
-    records: List[Dict], transactions: List[Dict]
-) -> Dict[str, float]:
+def get_recyclable_vs_non_recyclable(records, transactions):
     """Compare recyclable/recycled waste against non-recyclable waste.
 
     - collected_recyclable_types: sum of collection records in the 5 recyclable categories
@@ -86,22 +78,18 @@ def get_recyclable_vs_non_recyclable(
     }
 
 
-def get_low_recycling_areas(
-    records: List[Dict],
-    transactions: List[Dict],
-    threshold_pct: float = 30.0,
-) -> List[Tuple[str, float, float, float]]:
+def get_low_recycling_areas(records, transactions, threshold_pct=30.0):
     """Return areas whose recycling rate is below threshold_pct.
 
     Each tuple: (area_name, collected_qty, recycled_qty, recycling_rate_pct).
     """
     area_collected = get_area_totals(records)
-    area_recycled: Dict[str, float] = {}
+    area_recycled = {}
     for tx in transactions:
         area = tx["area_name"]
         area_recycled[area] = round(area_recycled.get(area, 0.0) + tx["quantity"], 2)
 
-    low_areas: List[Tuple[str, float, float, float]] = []
+    low_areas = []
     for area, collected in sorted(area_collected.items()):
         recycled = area_recycled.get(area, 0.0)
         rate = round((recycled / collected) * 100, 2) if collected > 0 else 0.0

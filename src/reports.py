@@ -2,7 +2,6 @@
 
 import os
 from datetime import datetime
-from typing import Dict, List
 
 from analytics import (
     get_area_totals,
@@ -21,10 +20,10 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_REPORTS_DIR = os.path.join(PROJECT_ROOT, "reports")
 
 
-def build_area_wise_report(records: List[Dict], transactions: List[Dict]) -> str:
+def build_area_wise_report(records, transactions):
     """Build a formatted area-wise waste report."""
     area_collected = get_area_totals(records)
-    area_recycled: Dict[str, float] = {}
+    area_recycled = {}
     for tx in transactions:
         area = tx["area_name"]
         area_recycled[area] = round(area_recycled.get(area, 0.0) + tx["quantity"], 2)
@@ -58,10 +57,10 @@ def build_area_wise_report(records: List[Dict], transactions: List[Dict]) -> str
 
 
 def build_environmental_performance_report(
-    records: List[Dict],
-    transactions: List[Dict],
-    low_rate_threshold: float = 30.0,
-) -> str:
+    records,
+    transactions,
+    low_rate_threshold=30.0,
+):
     """Build a comprehensive environmental performance report."""
     total_collected = get_total_waste_collected(records)
     total_recycled, cat_breakdown = calculate_recyclable_quantity(transactions)
@@ -129,9 +128,7 @@ def build_environmental_performance_report(
     return "\n".join(lines)
 
 
-def save_report_to_file(
-    content: str, filename: str, reports_dir: str = DEFAULT_REPORTS_DIR
-) -> str:
+def save_report_to_file(content, filename, reports_dir=DEFAULT_REPORTS_DIR):
     """Save report text to a file in reports_dir and return the path."""
     ensure_dir(reports_dir)
     filepath = os.path.join(reports_dir, filename)

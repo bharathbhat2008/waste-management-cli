@@ -1,13 +1,9 @@
 """Recycling transaction management and classification."""
 
-from typing import Dict, List, Optional, Tuple
-
 RECYCLABLE_CATEGORIES = ["Plastic", "Paper", "Metal", "Glass", "Organic"]
 
 
-def find_recycling_by_id(
-    transactions: List[Dict], recycling_id: str
-) -> Optional[Dict]:
+def find_recycling_by_id(transactions, recycling_id):
     """Return the recycling transaction matching recycling_id, or None."""
     target = recycling_id.strip().lower()
     for tx in transactions:
@@ -16,7 +12,7 @@ def find_recycling_by_id(
     return None
 
 
-def classify_waste_category(category: str) -> str:
+def classify_waste_category(category):
     """Validate and normalize a waste category into one of the 5 recyclable classes."""
     cleaned = category.strip().lower()
     for valid in RECYCLABLE_CATEGORIES:
@@ -28,13 +24,13 @@ def classify_waste_category(category: str) -> str:
 
 
 def add_recycling_record(
-    transactions: List[Dict],
-    recycling_id: str,
-    area_name: str,
-    category: str,
-    quantity: float,
-    date: str,
-) -> Dict:
+    transactions,
+    recycling_id,
+    area_name,
+    category,
+    quantity,
+    date,
+):
     """Validate and append a new recycling transaction."""
     rid = recycling_id.strip()
     if not rid:
@@ -60,13 +56,13 @@ def add_recycling_record(
 
 
 def update_recycling_record(
-    transactions: List[Dict],
-    recycling_id: str,
-    area_name: Optional[str] = None,
-    category: Optional[str] = None,
-    quantity: Optional[float] = None,
-    date: Optional[str] = None,
-) -> Dict:
+    transactions,
+    recycling_id,
+    area_name=None,
+    category=None,
+    quantity=None,
+    date=None,
+):
     """Update fields of an existing recycling transaction."""
     tx = find_recycling_by_id(transactions, recycling_id)
     if tx is None:
@@ -85,11 +81,9 @@ def update_recycling_record(
     return tx
 
 
-def calculate_recyclable_quantity(
-    transactions: List[Dict],
-) -> Tuple[float, Dict[str, float]]:
+def calculate_recyclable_quantity(transactions):
     """Return total recycled quantity and breakdown by recyclable category."""
-    breakdown: Dict[str, float] = {cat: 0.0 for cat in RECYCLABLE_CATEGORIES}
+    breakdown = {cat: 0.0 for cat in RECYCLABLE_CATEGORIES}
     total = 0.0
     for tx in transactions:
         cat = tx["category"]
@@ -99,11 +93,11 @@ def calculate_recyclable_quantity(
     return total, breakdown
 
 
-def get_max_waste_areas(records: List[Dict]) -> Tuple[List[str], float]:
+def get_max_waste_areas(records):
     """Identify the area(s) generating the maximum total collected waste."""
     if not records:
         return [], 0.0
-    totals: Dict[str, float] = {}
+    totals = {}
     for rec in records:
         totals[rec["area_name"]] = round(
             totals.get(rec["area_name"], 0.0) + rec["quantity"], 2
@@ -113,9 +107,7 @@ def get_max_waste_areas(records: List[Dict]) -> Tuple[List[str], float]:
     return top_areas, max_qty
 
 
-def calculate_recycling_percentage(
-    records: List[Dict], transactions: List[Dict]
-) -> float:
+def calculate_recycling_percentage(records, transactions):
     """Calculate overall recycling percentage = (recycled / collected) * 100."""
     total_collected = sum(r["quantity"] for r in records)
     if total_collected <= 0:
@@ -124,7 +116,7 @@ def calculate_recycling_percentage(
     return round((total_recycled / total_collected) * 100, 2)
 
 
-def format_recycling_table(transactions: List[Dict]) -> str:
+def format_recycling_table(transactions):
     """Format recycling transactions as a plain-text CLI table."""
     if not transactions:
         return "No recycling transactions found."

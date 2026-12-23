@@ -24,14 +24,14 @@ def find_record_by_id(records: List[Dict], record_id: str) -> Optional[Dict]:
 
 
 def add_collection_record(
-    records: List[Dict],
-    record_id: str,
-    area_name: str,
-    waste_type: str,
-    quantity: float,
-    collection_date: str,
-    status: str = "Collected",
-) -> Dict:
+    records,
+    record_id,
+    area_name,
+    waste_type,
+    quantity,
+    collection_date,
+    status="Collected",
+):
     """Validate and append a new collection record."""
     rid = record_id.strip()
     if not rid:
@@ -58,7 +58,7 @@ def add_collection_record(
     return record
 
 
-def search_records(records: List[Dict], query: str) -> List[Dict]:
+def search_records(records, query):
     """Search collection records by Record ID or Area Name (case-insensitive)."""
     q = query.strip().lower()
     if not q:
@@ -71,14 +71,14 @@ def search_records(records: List[Dict], query: str) -> List[Dict]:
 
 
 def update_collection_record(
-    records: List[Dict],
-    record_id: str,
-    area_name: Optional[str] = None,
-    waste_type: Optional[str] = None,
-    quantity: Optional[float] = None,
-    collection_date: Optional[str] = None,
-    status: Optional[str] = None,
-) -> Dict:
+    records,
+    record_id,
+    area_name=None,
+    waste_type=None,
+    quantity=None,
+    collection_date=None,
+    status=None,
+):
     """Update fields of an existing collection record."""
     rec = find_record_by_id(records, record_id)
     if rec is None:
@@ -101,18 +101,18 @@ def update_collection_record(
     return rec
 
 
-def get_pending_areas(records: List[Dict]) -> Dict[str, List[Dict]]:
+def get_pending_areas(records):
     """Return a mapping of area_name -> list of pending collection records."""
-    pending: Dict[str, List[Dict]] = {}
+    pending = {}
     for rec in records:
         if rec.get("status", "Collected") == "Pending":
             pending.setdefault(rec["area_name"], []).append(rec)
     return pending
 
 
-def get_waste_type_summary(records: List[Dict]) -> Dict[str, Dict[str, float]]:
+def get_waste_type_summary(records):
     """Return record count and total quantity grouped by waste_type."""
-    summary: Dict[str, Dict[str, float]] = {}
+    summary = {}
     for rec in records:
         wtype = rec["waste_type"]
         if wtype not in summary:
@@ -124,7 +124,7 @@ def get_waste_type_summary(records: List[Dict]) -> Dict[str, Dict[str, float]]:
     return summary
 
 
-def format_records_table(records: List[Dict]) -> str:
+def format_records_table(records):
     """Format collection records as a plain-text CLI table."""
     if not records:
         return "No collection records found."
