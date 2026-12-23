@@ -1,4 +1,3 @@
-"""CSV and JSON persistence helpers for waste collection and recycling data."""
 
 import csv
 import json
