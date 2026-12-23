@@ -28,7 +28,6 @@ def prompt_float(message: str, allow_empty: bool = False):
 
 
 def prompt_date(message: str, allow_empty: bool = False) -> str:
-    """Prompt user for a date in YYYY-MM-DD format (defaults to today if blank when not allow_empty)."""
     while True:
         raw = input(message).strip()
         if raw == "":
@@ -98,6 +97,9 @@ def collection_menu(records: List[Dict]) -> None:
             print("\n" + collection.format_records_table(matches))
         elif choice == "4":
             rid = input("Enter Record ID to update: ").strip()
+            if collection.find_record_by_id(records, rid) is None:
+                print(f"Error: Record ID '{rid}' not found.")
+                continue
             print("Leave blank to keep existing value.")
             area = input("New Area Name: ").strip() or None
             wtype = prompt_choice("New Waste Type", collection.WASTE_TYPES, allow_empty=True) or None
@@ -170,6 +172,9 @@ def recycling_menu(records: List[Dict], transactions: List[Dict]) -> None:
                 print(f"  - {cat:<10}: {qty:.2f} kg")
         elif choice == "4":
             rid = input("Enter Recycling ID to update: ").strip()
+            if recycling.find_recycling_by_id(transactions, rid) is None:
+                print(f"Error: Recycling ID '{rid}' not found.")
+                continue
             print("Leave blank to keep existing value.")
             area = input("New Area Name: ").strip() or None
             cat = (
