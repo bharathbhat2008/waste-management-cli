@@ -1,1 +1,44 @@
-[]
+[
+  {
+    "recycling_id": "R001",
+    "area_name": "MG Road",
+    "category": "Plastic",
+    "quantity": 75.0,
+    "date": "2026-12-19"
+  },
+  {
+    "recycling_id": "R002",
+    "area_name": "Indiranagar 100 Feet Road",
+    "category": "Paper",
+    "quantity": 60.0,
+    "date": "2026-12-19"
+  },
+  {
+    "recycling_id": "R003",
+    "area_name": "Koramangala 80 Feet Road",
+    "category": "Organic",
+    "quantity": 110.0,
+    "date": "2026-12-20"
+  },
+  {
+    "recycling_id": "R004",
+    "area_name": "Jayanagar 4th Block",
+    "category": "Metal",
+    "quantity": 30.0,
+    "date": "2026-12-21"
+  },
+  {
+    "recycling_id": "R005",
+    "area_name": "HSR Layout 27th Main",
+    "category": "Plastic",
+    "quantity": 40.0,
+    "date": "2026-12-22"
+  },
+  {
+    "recycling_id": "R006",
+    "area_name": "Connaught Place",
+    "category": "Paper",
+    "quantity": 55.0,
+    "date": "2026-12-22"
+  }
+]

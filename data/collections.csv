@@ -1,2 +1,11 @@
 record_id,area_name,waste_type,quantity,collection_date,status
-001,Veerabhadra Nagara,Plastic,10.0,2026-12-23,Collected
+C001,MG Road,Plastic,120.5,2026-12-18,Collected
+C002,Indiranagar 100 Feet Road,Paper,85.0,2026-12-18,Collected
+C003,Koramangala 80 Feet Road,Organic,210.0,2026-12-19,Collected
+C004,Brigade Road,Glass,65.5,2026-12-19,Pending
+C005,Jayanagar 4th Block,Metal,45.0,2026-12-20,Collected
+C006,Malleshwaram 8th Cross,Non-Recyclable,95.0,2026-12-20,Collected
+C007,HSR Layout 27th Main,Plastic,150.0,2026-12-21,Collected
+C008,Indiranagar 100 Feet Road,Organic,110.0,2026-12-21,Pending
+C009,Koramangala 80 Feet Road,Plastic,90.0,2026-12-22,Collected
+C010,Connaught Place,Paper,140.0,2026-12-22,Collected
